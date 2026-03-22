@@ -1,0 +1,60 @@
+# .gitignore for ASP.NET Core / Blazor projects
+
+# Build results
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio Code
+.vscode/
+
+# Rider
+.idea/
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# Logs
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Publish output
+wwwroot/dist/
+wwwroot/node_modules/
+
+# Others
+*.dbmdl
+*.bak
+*.backup
+*.swp
+*.tmp
+*.temp
+
+# Entity Framework Migrations
+Migrations/*Designer.cs
+Migrations/*Snapshot.cs
+
+# npm packages
+wwwroot/lib/
+
+# Static web assets
+**/staticwebassets/
+**/scopedcss/
+
+# Resharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+# DotCover
+dotCover/
+
+# Local secrets
+secrets.json

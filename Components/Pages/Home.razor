@@ -1,0 +1,135 @@
+﻿@page "/"
+@using System.Diagnostics
+@rendermode InteractiveServer
+
+@inject SocialFeedService SocialFeedService
+
+<div class="container mt-5">
+
+<h1> Mini Social Feed</h1>
+@if (currentUser ==null)
+{
+    <p> Loading ...</p>
+}
+else
+{
+    <div class ="mb-4">
+        <div class="alert alert-info">
+            <strong> Welcome, @currentUser.Username!</strong>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+    <div class="card mb-4">
+    <textarea class="form-control" placeholder="What's on your mind?" @bind="newPostContent" @bind:event="oninput" rows="3"></textarea>
+        
+    <button 
+                    class="btn btn-primary mt-2" 
+                    @onclick="CreatePost"
+                    >
+                    Post
+    </button>
+
+    </div>
+    </div>
+    <div>
+        @if(posts.Count==0)
+        {
+            <p> No Posts yet. Be the first to post!</p>
+
+        }
+        else
+        {
+            @foreach(var post in posts)
+            {
+                <div class="card mb-3">
+                <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">
+                
+               <strong>@post.User?.Username</strong> 
+                <span class="text-secondary">@FormatTime(post.CreatedAt)</span>
+                          
+
+                </h6>
+                <p class="card-text">@post.Content</p>
+                <div class="btn-group" role="group">
+                <button class="btn btn-outline-primary" @onclick="()=> LikePost(post.Id)">
+                   👍 @post.Likes
+                </button>
+                @if(post.UserId==currentUser.Id)
+                {
+<button 
+                                    class="btn btn-sm btn-outline-danger" 
+                                    @onclick="() => DeletePost(post.Id)">
+                                    🗑️ Delete
+                                </button>
+                }
+                 
+                </div>
+
+                </div>
+
+                </div>
+            }
+        }
+        </div>
+}
+</div>
+
+@code {
+    private User? currentUser;
+    private List<Post> posts=new();
+    private string newPostContent = string.Empty;
+    protected override async Task OnInitializedAsync()
+        {
+            currentUser=await SocialFeedService.GetOrCreateUserAsync();
+            await LoadPosts();
+        }
+      private async Task LoadPosts()
+      {
+        posts=await SocialFeedService.GetAllPostsAsync();
+      }  
+      private async Task CreatePost()
+      {
+        Console.WriteLine("CREATE POST: " + newPostContent);
+     if(currentUser==null)
+     {
+        Console.WriteLine("Error: No current user found.");
+        return;
+     }
+
+         if (currentUser != null && !string.IsNullOrWhiteSpace(newPostContent))
+        {
+            await SocialFeedService.CreatePostAsync(currentUser.Id, newPostContent);
+            newPostContent = string.Empty;
+            await LoadPosts();
+        }
+      }
+        private async Task LikePost(int postId)
+    {
+        await SocialFeedService.LikePostAsync(postId);
+        await LoadPosts();
+    }
+
+    private async Task DeletePost(int postId)
+    {
+        if (currentUser != null)
+        {
+            await SocialFeedService.DeletePostAsync(postId);
+            await LoadPosts();
+        }
+    }
+     private string FormatTime(DateTime dateTime)
+    {
+        var diff = DateTime.UtcNow - dateTime;
+        
+        if (diff.TotalSeconds < 60)
+            return "just now";
+        if (diff.TotalMinutes < 60)
+            return $"{(int)diff.TotalMinutes}m ago";
+        if (diff.TotalHours < 24)
+            return $"{(int)diff.TotalHours}h ago";
+        
+        return dateTime.ToString("MMM dd, yyyy");
+    }
+}
